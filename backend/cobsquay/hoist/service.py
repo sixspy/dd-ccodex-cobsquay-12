@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sqlite3
 from typing import Any
 
 from cobsquay import db
@@ -119,21 +120,51 @@ class HoistService:
                 )
                 return {"ok": False, "error": "frame_decode_fail", "refused": True}
             seq = BerthService(conn).next_sequence(feed["berth_id"])
-            conn.execute(
-                """
-                INSERT INTO formal_hoist_entries
-                (feed_id, berth_id, hoist_label, sequence_no, payload_hex, frame_version_id)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    feed_id,
-                    feed["berth_id"],
-                    feed["hoist_label"],
-                    seq,
-                    feed["raw_hex"],
-                    frame_version_id,
-                ),
-            )
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO formal_hoist_entries
+                    (feed_id, berth_id, hoist_label, sequence_no, payload_hex, frame_version_id)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        feed_id,
+                        feed["berth_id"],
+                        feed["hoist_label"],
+                        seq,
+                        feed["raw_hex"],
+                        frame_version_id,
+                    ),
+                )
+            except sqlite3.IntegrityError as exc:
+                # 两个会话并发升册、MAX(sequence_no)+1 撞 UNIQUE(berth_id, sequence_no)：
+                # 本路是争用落败方——留拒帧痕迹并返回结构化失败，绝不抛 500、绝不双成。
+                conn.execute(
+                    """
+                    INSERT INTO refuse_frames (source, frame_hex, reason_code, reason_text)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (
+                        f"feed:{feed_id}:sequence-race",
+                        feed["stuffed_hex"],
+                        "sandbox_contention_lost",
+                        f"并发升册争用落败：泊位 {feed['berth_id']} 序号 {seq} 已被先到会话占用，"
+                        f"feed={feed_id} hoist={feed['hoist_label']} 不重复写入正式册。",
+                    ),
+                )
+                BerthService(conn).audit(
+                    "formal_contention_lost",
+                    f"feed={feed_id} seq={seq} race-lost",
+                    actor,
+                )
+                return {
+                    "ok": False,
+                    "error": "contention_lost",
+                    "refused": True,
+                    "reason_code": "sandbox_contention_lost",
+                    "sequence_no": seq,
+                    "detail": str(exc),
+                }
             BerthService(conn).audit(
                 "formal_commit",
                 f"feed={feed_id} seq={seq} ver={ver['label']}",
@@ -163,7 +194,7 @@ class HoistService:
             rows = conn.execute(
                 """
                 SELECT t.id, t.hoist_label, t.payload_preview, t.stuffed_hex, t.created_at,
-                       b.code AS berth_code
+                       t.sample_code, b.code AS berth_code
                 FROM telemetry_feeds t
                 JOIN berths b ON b.id = t.berth_id
                 ORDER BY t.id DESC LIMIT ?

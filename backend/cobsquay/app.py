@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from cobsquay import db, seed
 from cobsquay.routes_berth import router as berth_router
 from cobsquay.routes_auth import router as auth_router
+from cobsquay.routes_contention import router as contention_router
 from cobsquay.routes_cuts import router as cuts_router
 from cobsquay.routes_hoist import router as hoist_router
 from cobsquay.routes_lineperf import router as lineperf_router
@@ -29,6 +30,7 @@ def create_app() -> FastAPI:
     app.include_router(hoist_router)
     app.include_router(refuse_router)
     app.include_router(lineperf_router)
+    app.include_router(contention_router)
     app.include_router(cuts_router)
 
     app.mount("/assets", StaticFiles(directory=STATIC), name="assets")

@@ -39,6 +39,18 @@ pytest -q
 python scripts/count_loc.py
 ```
 
+刀12（双沙箱争用禁双成正式，样本 `QY-DUAL-BOX-12`）专项：
+
+```bash
+PYTHONPATH=backend pytest tests/test_cut_12_dual_box.py -q
+# 起真实服务后做 30 项 HTTP 端到端核对（两个并发会话 + 五个可见页面数据面）：
+COBSQUAY_DB=/tmp/cobsquay12.sqlite PYTHONPATH=backend \
+  .venv/bin/uvicorn cobsquay.app:app --host 127.0.0.1 --port 14811 &
+.venv/bin/python scripts/verify_cut12_live.py http://127.0.0.1:14811
+```
+
+刀12 裁定细节与三面同源说明见 [CUTS.md](./CUTS.md)。
+
 ## 环境变量
 
 | 变量 | 默认 | 说明 |

@@ -44,6 +44,7 @@ class LinePerfService:
     def board(self, berth_id: int | None = None) -> dict[str, Any]:
         q = """
         SELECT s.id, s.bps, s.budget_bps, s.stable, s.kit_green, s.sampled_at,
+               s.source, s.ref_key, s.side, s.admitted,
                b.code AS berth_code, b.name AS berth_name
         FROM lineperf_samples s
         JOIN berths b ON b.id = s.berth_id
@@ -65,8 +66,19 @@ class LinePerfService:
         samples = [dict(r) for r in rows]
         for s in samples:
             s["stable_label"] = stability_label(float(s["bps"]), float(s["budget_bps"]))
-            s["kit_label"] = "齐套绿" if s["kit_green"] and s["stable"] else "未齐套"
-        return {
+            if s.get("source") == "contention_cut12":
+                # 刀12 同源灯面：争用行的齐套灯只跟裁定 winner 走，不按速度单独假绿。
+                s["kit_label"] = "争用正式成功" if s["kit_green"] and s.get("admitted") else "争用落败拒灯"
+            else:
+                s["kit_label"] = "齐套绿" if s["kit_green"] and s["stable"] else "未齐套"
+        board: dict[str, Any] = {
             "samples": samples,
             "aggregate": dict(agg) if agg else {},
         }
+        try:
+            from cobsquay.contention.service import ContentionService
+
+            board["contention_lamps"] = ContentionService().lamp_section()
+        except Exception:  # noqa: BLE001 - 灯组是附加面，不应拖垮稳定板主数据
+            board["contention_lamps"] = {"latest": None, "recent": []}
+        return board

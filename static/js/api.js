@@ -98,5 +98,29 @@
     cutProbe(id, body) {
       return request("/api/cuts/" + id + "/probe", { method: "POST", body: body || {} });
     },
+    contentionSamples() {
+      return request("/api/contention/samples");
+    },
+    contentionOpen(body) {
+      return request("/api/contention/races", { method: "POST", body: body || {} });
+    },
+    contentionDrill(body) {
+      return request("/api/contention/drill", { method: "POST", body: body || {} });
+    },
+    contentionClaim(raceId, body) {
+      return request("/api/contention/races/" + encodeURIComponent(raceId) + "/claims", {
+        method: "POST",
+        body: body || {},
+      });
+    },
+    contentionState(params) {
+      const qs = params
+        ? "?" + Object.keys(params).map((k) => encodeURIComponent(k) + "=" + encodeURIComponent(params[k])).join("&")
+        : "";
+      return request("/api/contention/state" + qs);
+    },
+    contentionBoard() {
+      return request("/api/contention/board");
+    },
   };
 })();

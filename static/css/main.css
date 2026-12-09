@@ -435,3 +435,184 @@ tbody tr:nth-child(even) {
   padding-left: 1.1rem;
   line-height: 1.55;
 }
+/* ===== 刀12 · 双沙箱争用同源裁定面 ===== */
+.badge-sample {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #04101a;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.cq-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.06), var(--panel-2) 55%);
+  padding: 1rem 1.1rem;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.cq-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cq-head h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.02rem;
+}
+
+.cq-head .muted {
+  margin: 0;
+  max-width: 46rem;
+  line-height: 1.5;
+}
+
+.cq-empty {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.lamp-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+}
+
+.lamp-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(10, 15, 26, 0.55);
+}
+
+.lamp-card.green {
+  border-color: rgba(74, 222, 128, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.12);
+}
+
+.lamp-card.red {
+  border-color: rgba(248, 113, 113, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.1);
+}
+
+.lamp-card.gray {
+  opacity: 0.85;
+}
+
+.lamp-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #475569;
+  box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.12);
+}
+
+.lamp-dot.green {
+  background: var(--ok);
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.8), 0 0 0 4px rgba(74, 222, 128, 0.15);
+  animation: lamp-pulse 1.6s ease-in-out infinite;
+}
+
+.lamp-dot.red {
+  background: var(--bad);
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.7), 0 0 0 4px rgba(248, 113, 113, 0.14);
+}
+
+@keyframes lamp-pulse {
+  0%, 100% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.7), 0 0 0 4px rgba(74, 222, 128, 0.15); }
+  50% { box-shadow: 0 0 18px rgba(74, 222, 128, 1), 0 0 0 6px rgba(74, 222, 128, 0.1); }
+}
+
+.lamp-title {
+  font-weight: 700;
+}
+
+.lamp-state {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.cq-metrics {
+  display: flex;
+  align-items: stretch;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin: 0.6rem 0;
+}
+
+.cq-metric {
+  flex: 1 1 120px;
+  min-width: 110px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  text-align: center;
+}
+
+.cq-metric label {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.cq-num {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.cq-num.ok { color: var(--ok); }
+.cq-num.bad { color: var(--bad); }
+
+.cq-arrow {
+  align-self: center;
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.cq-mini {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.cq-mini th,
+.cq-mini td {
+  padding: 0.4rem 0.6rem;
+}
+
+.lamp-board {
+  margin-bottom: 1rem;
+}
+
+tr.row-contention {
+  background: rgba(56, 189, 248, 0.07) !important;
+}
+
+tr.row-contention td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+@media (max-width: 720px) {
+  .cq-head { flex-direction: column; }
+  .cq-metrics { flex-direction: column; }
+  .cq-arrow { transform: rotate(90deg); }
+}

@@ -71,8 +71,8 @@ def seed_sample_feeds(conn) -> None:
         conn.execute(
             """
             INSERT INTO telemetry_feeds
-            (id, berth_id, hoist_label, raw_hex, payload_preview, stuffed_hex, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            (id, berth_id, hoist_label, raw_hex, payload_preview, stuffed_hex, created_by, sample_code)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 row["id"],
@@ -82,6 +82,7 @@ def seed_sample_feeds(conn) -> None:
                 preview,
                 stuffed,
                 row.get("created_by", "quay01"),
+                row.get("sample_code"),
             ),
         )
 

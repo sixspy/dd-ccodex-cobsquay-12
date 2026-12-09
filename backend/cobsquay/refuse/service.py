@@ -13,7 +13,7 @@ class RefuseService:
         with db.transaction() as conn:
             rows = conn.execute(
                 """
-                SELECT id, source, frame_hex, reason_code, reason_text, created_at
+                SELECT id, source, frame_hex, reason_code, reason_text, status, race_id, created_at
                 FROM refuse_frames ORDER BY id DESC LIMIT ?
                 """,
                 (limit,),
@@ -22,6 +22,7 @@ class RefuseService:
         for r in rows:
             item = dict(r)
             item["display_status"] = self._display_status(item["reason_code"])
+            item["status_label"] = self._status_label(item.get("status"), item["reason_code"])
             out.append(item)
         return out
 
@@ -29,10 +30,24 @@ class RefuseService:
         mapping = {
             "decode_fail": "拒收",
             "missing_end": "缺END",
+            "missing_leading_end": "缺起始END",
+            "missing_trailing_end": "缺结束END",
             "esc_truncated": "ESC半截",
             "tail_garbage": "尾垃圾",
+            "empty_frame": "空帧",
+            "sandbox_contention_lost": "争用落败",
         }
         return mapping.get(code, "拒收")
+
+    @staticmethod
+    def _status_label(status: str | None, code: str) -> str:
+        if status == "draft":
+            return "拒帧草稿·待裁定"
+        if code == "sandbox_contention_lost":
+            return "争用落败·已裁定"
+        if status == "adjudicated":
+            return "已裁定"
+        return "已登记"
 
     def ingest_probe(self, frame_hex: str, source: str = "manual") -> dict[str, Any]:
         try:
